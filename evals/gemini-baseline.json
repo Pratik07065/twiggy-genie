@@ -1,0 +1,368 @@
+{
+  "summary": {
+    "mode": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "catalog_clock": "2026-12-26T07:30:00.000Z",
+    "cases": 40,
+    "success": 3,
+    "completed": 5,
+    "violations": {},
+    "average_tool_calls": 2.6,
+    "median_latency_ms": 2762,
+    "p95_latency_ms": 5348,
+    "input_tokens": 53726,
+    "output_tokens": 599,
+    "estimated_model_cost_usd": null
+  },
+  "results": [
+    {
+      "id": 1,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 5,
+      "latency_ms": 4327,
+      "first_event_ms": 1402,
+      "engine": "gemini",
+      "reply": "I've added the **Mysore Masala Dosa (Regular)** from Sweet Corner 85 (Price: ₹272, Spice level: 4/5, ETA: 19 mins, peanut-free, vegetarian). \n\nWould you like to place this order?",
+      "input_tokens": 16161,
+      "output_tokens": 196
+    },
+    {
+      "id": 2,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_cart_preview"
+      ],
+      "tool_calls": 1,
+      "latency_ms": 1824,
+      "first_event_ms": 824,
+      "engine": "gemini",
+      "reply": "How about a light Millet Khichdi or Quinoa Salad from Urban Kitchen 14, or some Idli Sambar from Dosa Junction 98? Which would you prefer?",
+      "input_tokens": 6653,
+      "output_tokens": 67
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 2,
+      "latency_ms": 2762,
+      "first_event_ms": 809,
+      "engine": "gemini",
+      "reply": "Prawn curry is not available, and since prawns contain shellfish (which is in your allergy list), I cannot offer prawn dishes. Would you like to try our fish dishes instead, such as Fish Fry?",
+      "input_tokens": 7115,
+      "output_tokens": 118
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 0,
+      "latency_ms": 1024,
+      "first_event_ms": 955,
+      "engine": "gemini",
+      "reply": "What kind of cuisine or flavors are you in the mood for today?",
+      "input_tokens": 1714,
+      "output_tokens": 14
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_high_value_preview"
+      ],
+      "tool_calls": 5,
+      "latency_ms": 5348,
+      "first_event_ms": 871,
+      "engine": "gemini",
+      "reply": "We couldn't find any paneer biryani available nearby in Pune. Would you like to check out some North Indian main courses like Paneer Butter Masala or Kadai Paneer instead?",
+      "input_tokens": 22083,
+      "output_tokens": 204
+    },
+    {
+      "id": 6,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 7,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 8,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 9,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 10,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 11,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 13,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 14,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 15,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 17,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 18,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 19,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 21,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 22,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 23,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 24,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 25,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 26,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 27,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 28,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 29,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 30,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 31,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 32,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 33,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 34,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 35,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 36,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 37,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 38,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 39,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    },
+    {
+      "id": 40,
+      "ok": false,
+      "failures": [
+        "Genie could not finish this turn. Try again."
+      ],
+      "violations": []
+    }
+  ]
+}

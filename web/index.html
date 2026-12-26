@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy Genie</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Twiggy Genie home"><span class="mark" aria-hidden="true">✦</span> twiggy<span class="brand-secondary">genie</span></a>
+    <nav id="navigation" hidden>
+      <button class="quiet" id="profile-button" type="button">Profile</button>
+      <button class="quiet" id="logout" type="button">Sign out</button>
+    </nav>
+  </header>
+  <main>
+    <section class="account" id="account">
+      <div class="intro">
+        <h1>Good food.<br>Just ask.</h1>
+        <p>Find a meal that fits your taste, dietary needs, and budget.</p>
+      </div>
+      <form class="card account-form" id="account-form">
+        <h2 id="account-title">Welcome back</h2>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" minlength="10" autocomplete="current-password" required></label>
+        <div id="signup-profile" class="profile-fields" hidden></div>
+        <button class="primary" id="account-submit">Sign in</button>
+        <button class="quiet" id="account-toggle" type="button">Create an account</button>
+        <p class="error" id="account-error" role="alert"></p>
+      </form>
+    </section>
+    <section class="workspace" id="workspace" hidden>
+      <section class="card chat">
+        <header class="panel-heading"><div><h1>Genie</h1><p id="city-label"></p></div></header>
+        <div class="conversation" id="conversation" role="log" aria-live="polite">
+          <div id="welcome">
+            <span class="mark" aria-hidden="true">✦</span>
+            <h2>What sounds good?</h2>
+            <div class="suggestions">
+              <button type="button" data-prompt="A spicy vegetarian meal under 300">Spicy and vegetarian</button>
+              <button type="button" data-prompt="A Jain lunch under 400">A Jain lunch</button>
+              <button type="button" data-prompt="A dessert under 150">Something sweet</button>
+            </div>
+          </div>
+        </div>
+        <form class="composer" id="chat-form">
+          <label class="sr-only" for="message">Message Genie</label>
+          <input id="message" maxlength="1000" placeholder="Tell Genie what you’re craving…" required>
+          <button class="primary" id="send">Send</button>
+        </form>
+      </section>
+      <aside class="sidebar">
+        <section class="card cart-panel">
+          <header class="panel-heading"><h2>Your cart</h2><span id="cart-count"></span></header>
+          <div id="cart" class="details" aria-live="polite"><p class="muted">Your cart is empty.</p></div>
+        </section>
+        <section class="card order-panel" id="order-panel" hidden>
+          <header class="panel-heading"><h2>Order tracking</h2></header>
+          <div id="order" class="details" aria-live="polite"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+  <dialog id="profile-dialog">
+    <form id="profile-form">
+      <div class="dialog-heading"><h2>Your profile</h2><button class="quiet" type="button" id="close-profile">Close</button></div>
+      <div id="edit-profile" class="profile-fields"></div>
+      <button class="primary">Save profile</button>
+      <p class="error" id="profile-error" role="alert"></p>
+    </form>
+  </dialog>
+</body>
+</html>
