@@ -67,7 +67,10 @@ export async function openStore(filename) {
   return { close: () => serialized(() => db.close()), get, run, all, transaction };
 }
 
-export async function openPostgres(connectionString, pool = new pg.Pool({ connectionString, max: 4, connectionTimeoutMillis: 8000 })) {
+export async function openPostgres(connectionString, pool = new pg.Pool({
+  connectionString, max: 4, connectionTimeoutMillis: 8000, allowExitOnIdle: true,
+})) {
+  pool.on('error', error => console.error('Idle PostgreSQL connection closed:', error.code ?? error.name));
   const context = new AsyncLocalStorage();
   const query = (sql, ...values) => {
     let index = 0;
