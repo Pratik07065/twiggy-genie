@@ -22,6 +22,15 @@ export async function createCommerce(store, now = Date.now, speed = 1) {
   const restaurantById = new Map(restaurants.map(value => [value.id, value]));
   const dishById = new Map(dishes.map(value => [value.id, value]));
   const menus = Map.groupBy(dishes, dish => dish.restaurant_id);
+  const normalizeName = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const catalogNames = [...new Set([
+    ...restaurants.map(restaurant => normalizeName(restaurant.name)),
+    ...dishes.map(dish => normalizeName(dish.name.split('(')[0])),
+  ])].filter(name => name.length >= 3);
+  const matchesCatalog = message => {
+    const normalized = ` ${normalizeName(message)} `;
+    return catalogNames.some(name => normalized.includes(` ${name} `));
+  };
   function publicRestaurant(restaurant) {
     const { id, name, cuisine, city, rating, price_band, open_hours } = restaurant;
     return { id, name, cuisine, city, rating, price_band, open_hours, is_open: isOpen(restaurant, now()) };
@@ -208,5 +217,6 @@ export async function createCommerce(store, now = Date.now, speed = 1) {
     add_to_cart: (user, { dish_id, quantity = 1, constraints }) => changeCart(user, { edits: [{ dish_id, quantity }], constraints }, true),
     preview_order: preview, place_order: place, track_order: (user, args) => store.transaction(() => order(user, args.order_id)),
     cancel_order: cancel,
+    matchesCatalog,
   };
 }

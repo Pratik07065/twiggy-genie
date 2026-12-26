@@ -82,7 +82,7 @@ export async function createHandler(options = {}) {
       return { error: { code: error.code, message: error.message } };
     }
   });
-  const agent = createAgent({ store, invokeTool,
+  const agent = createAgent({ store, invokeTool, matchesCatalog: commerce.matchesCatalog,
     apiKey: options.apiKey ?? process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL, mode: options.mode ?? process.env.AGENT_MODE });
   const limits = new Map();
   const secure = options.secure ?? process.env.SECURE_COOKIES === 'true';
