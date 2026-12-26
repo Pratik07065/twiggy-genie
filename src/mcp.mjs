@@ -31,6 +31,12 @@ const cart = z.object({
 const status = z.enum(['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']);
 const order = z.object({ order_id: requiredId, status, cart, eta_minutes: count.nullable(), timeline: z.array(z.object({ status, at: text })) });
 const confirmation = { confirmation_id: requiredId, expires_at: text };
+const placement = order.or(z.object({ status: z.literal('RECONFIRM_REQUIRED'), cart, ...confirmation }));
+const placementSchema = order.extend({
+  status: status.or(z.literal('RECONFIRM_REQUIRED')), order_id: requiredId.optional(),
+  timeline: order.shape.timeline.optional(), eta_minutes: count.nullable().optional(),
+  confirmation_id: requiredId.optional(), expires_at: text.optional(),
+});
 const noArgs = z.object({});
 const orderInput = z.object({ order_id: requiredId });
 
@@ -52,7 +58,7 @@ export const tools = {
   preview_order: { description: 'Validate the cart and issue a short-lived confirmation ID. Show the preview before asking the user to approve.',
     input: z.object({ constraints: constraints.optional() }), output: z.object({ cart, requires_reconfirmation: z.boolean(), ...confirmation }) },
   place_order: { description: 'Submit a user-approved confirmation ID. A total above INR 2000 returns RECONFIRM_REQUIRED and a new ID for a second approval.',
-    input: z.object({ confirmation_id: requiredId }), output: order.or(z.object({ status: z.literal('RECONFIRM_REQUIRED'), cart, ...confirmation })) },
+    input: z.object({ confirmation_id: requiredId }), output: placementSchema },
   track_order: { description: 'Read an owned order and its delivery timeline.', input: orderInput, output: order },
   cancel_order: { description: 'Cancel an owned order before dispatch.', input: orderInput, output: order },
 };
@@ -62,18 +68,17 @@ export function executeTool(commerce, user, name, input) {
   const parsed = tools[name].input.safeParse(input ?? {});
   if (!parsed.success) throw new Fault('INVALID_ARGUMENTS', z.prettifyError(parsed.error));
   const result = commerce[name](user, parsed.data);
+  if (name === 'place_order') return placement.parse(result);
   return tools[name].output.parse(name === 'search_restaurants' ? { restaurants: result } : result);
 }
 
 export async function serveMcp(req, res, commerce, user, body) {
   const server = new McpServer({ name: 'twiggy-commerce', version: '1.0.0' });
   for (const [name, tool] of Object.entries(tools)) {
-    const outputSchema = name === 'place_order' ? z.object({ result: tool.output }) : tool.output;
-    server.registerTool(name, { description: tool.description, inputSchema: tool.input, outputSchema }, input => {
+    server.registerTool(name, { description: tool.description, inputSchema: tool.input, outputSchema: tool.output }, input => {
       try {
         const result = executeTool(commerce, user, name, input);
-        const structuredContent = name === 'place_order' ? { result } : result;
-        return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent };
+        return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result };
       } catch (error) {
         if (!(error instanceof Fault)) console.error('MCP tool failed', error);
         const failure = { code: error.code ?? 'INTERNAL', message: error instanceof Fault ? error.message : 'Tool failed' };
@@ -104,5 +109,5 @@ export async function callMcp(base, token, name, arguments_) {
     try { return { error: JSON.parse(result.content[0].text) }; }
     catch { return { error: { code: 'INVALID_ARGUMENTS', message: result.content[0].text } }; }
   }
-  return result.structuredContent?.result ?? result.structuredContent;
+  return result.structuredContent;
 }

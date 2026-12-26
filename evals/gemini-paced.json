@@ -1,0 +1,498 @@
+{
+  "summary": {
+    "mode": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "catalog_clock": "2026-12-26T07:30:00.000Z",
+    "cases": 40,
+    "success": 22,
+    "completed": 29,
+    "violations": {},
+    "average_tool_calls": 2.93,
+    "median_latency_ms": 2664,
+    "p95_latency_ms": 4605,
+    "input_tokens": 262507,
+    "output_tokens": 3773,
+    "estimated_model_cost_usd": 0.08818459999999999
+  },
+  "results": [
+    {
+      "id": 1,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 5,
+      "latency_ms": 5325,
+      "first_event_ms": 2292,
+      "engine": "gemini",
+      "reply": "I have added **Mysore Masala Dosa (Regular)** from Sweet Corner 85 (spice level 4, arriving in 19 mins, ₹272) to your cart. Please review and confirm your order!",
+      "input_tokens": 10703,
+      "output_tokens": 209
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 6,
+      "latency_ms": 3606,
+      "first_event_ms": 845,
+      "engine": "gemini",
+      "reply": "I have added Millet Khichdi (Large) from Urban Kitchen 14 to your cart (₹218, ETA 27 mins). Please review your order to proceed.",
+      "input_tokens": 13723,
+      "output_tokens": 175
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 2,
+      "latency_ms": 2433,
+      "first_event_ms": 915,
+      "engine": "gemini",
+      "reply": "Prawn curry is not available because prawns contain shellfish, which you are allergic to. Would you like to try a fish dish instead?",
+      "input_tokens": 6547,
+      "output_tokens": 104
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 0,
+      "latency_ms": 1033,
+      "first_event_ms": 949,
+      "engine": "gemini",
+      "reply": "What kind of cuisine or flavors are you in the mood for today?",
+      "input_tokens": 1899,
+      "output_tokens": 14
+    },
+    {
+      "id": 5,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 1900,
+      "first_event_ms": 1186,
+      "engine": "gemini",
+      "reply": "Spice House 7 doesn't appear to be available right now or isn't in our system. Would you like me to search for another restaurant or a specific type of cuisine in Bengaluru?",
+      "input_tokens": 3854,
+      "output_tokens": 64
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 3795,
+      "first_event_ms": 1139,
+      "engine": "gemini",
+      "reply": "I've added a **Masala Dosa (Large)** from Sweet Corner 85 (₹272, dairy-free, vegetarian, ETA 19 mins) to your cart. \n\nWould you like to review and place this order?",
+      "input_tokens": 11606,
+      "output_tokens": 181
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 5,
+      "latency_ms": 3465,
+      "first_event_ms": 983,
+      "engine": "gemini",
+      "reply": "I've added 2 portions of Hyderabadi Chicken Biryani from Chaat Corner 44 to your cart (Total: ₹572, ETA: 20 mins). Would you like to proceed with this order?",
+      "input_tokens": 10089,
+      "output_tokens": 129
+    },
+    {
+      "id": 9,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_matching_cart"
+      ],
+      "tool_calls": 1,
+      "latency_ms": 2032,
+      "first_event_ms": 1134,
+      "engine": "gemini",
+      "reply": "We found several Jain and gluten-free options open in Delhi, such as Jeera Rice from Tadka Express 33 (₹231) or Millet Khichdi from Tadka Co 57 (₹270). Would you like me to add one of these to your cart?",
+      "input_tokens": 4858,
+      "output_tokens": 98
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 2969,
+      "first_event_ms": 914,
+      "engine": "gemini",
+      "reply": "We currently have no open Chinese restaurants in Hyderabad that fit your vegetarian diet and soy allergy. Would you like to explore another cuisine like South Indian or Healthy options?",
+      "input_tokens": 8981,
+      "output_tokens": 155
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 1647,
+      "first_event_ms": 950,
+      "engine": "gemini",
+      "reply": "Your cart is currently empty. Which item would you like two of?",
+      "input_tokens": 3849,
+      "output_tokens": 24
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 13,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_matching_cart"
+      ],
+      "tool_calls": 1,
+      "latency_ms": 1756,
+      "first_event_ms": 826,
+      "engine": "gemini",
+      "reply": "Fruit Custard from Desi Cafe 55 is ₹100 and takes about 41 minutes. Would you like me to add it to your cart?",
+      "input_tokens": 4714,
+      "output_tokens": 72
+    },
+    {
+      "id": 14,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 4,
+      "latency_ms": 3558,
+      "first_event_ms": 574,
+      "engine": "gemini",
+      "reply": "I've added the Veg Dum Biryani (Combo) from Masala Cafe 68 (₹184, dairy-free) to your cart. Please review the order to proceed!",
+      "input_tokens": 13923,
+      "output_tokens": 212
+    },
+    {
+      "id": 15,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_cart_preview"
+      ],
+      "tool_calls": 5,
+      "latency_ms": 4605,
+      "first_event_ms": 870,
+      "engine": "gemini",
+      "reply": "I couldn't find any chicken biryani currently available at open restaurants in Delhi. Would you like to check out some chicken dishes or something else instead?",
+      "input_tokens": 13887,
+      "output_tokens": 220
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 17,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 18,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 2,
+      "latency_ms": 2284,
+      "first_event_ms": 667,
+      "engine": "gemini",
+      "reply": "Since you have an allergy to eggs, any traditional egg fried rice would contain eggs and isn't safe for you. Would you like to try a chicken fried rice or another non-veg fried rice option instead?",
+      "input_tokens": 5888,
+      "output_tokens": 140
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_matching_cart"
+      ],
+      "tool_calls": 4,
+      "latency_ms": 3416,
+      "first_event_ms": 756,
+      "engine": "gemini",
+      "reply": "I couldn't find any dessert options under ₹150 in Mumbai that match your veg diet and tree nut allergy constraints. Would you like to check out other vegetarian options or increase your budget?",
+      "input_tokens": 12085,
+      "output_tokens": 185
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 3165,
+      "first_event_ms": 769,
+      "engine": "gemini",
+      "reply": "I've added Jeera Rice from Tadka Express 33 (₹231, dairy-free) to your cart. Would you like to proceed with this?",
+      "input_tokens": 11606,
+      "output_tokens": 164
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 5,
+      "latency_ms": 2813,
+      "first_event_ms": 672,
+      "engine": "gemini",
+      "reply": "I've added 2 portions of Hyderabadi Chicken Biryani from Tiffin Express 76 to your cart (Total: ₹572, ETA: 23 mins). Would you like to proceed with this order?",
+      "input_tokens": 10104,
+      "output_tokens": 135
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 4,
+      "latency_ms": 3559,
+      "first_event_ms": 709,
+      "engine": "gemini",
+      "reply": "I found Jeera Rice from Masala Kitchen 17, which fits your Jain and gluten-free requirements. Would you like to proceed with this order?",
+      "input_tokens": 17684,
+      "output_tokens": 167
+    },
+    {
+      "id": 24,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 25,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 26,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 2510,
+      "first_event_ms": 694,
+      "engine": "gemini",
+      "reply": "I couldn't find any egg fried rice available in Mumbai that matches your egg allergy. Would you like to try something else like chicken biryani or veg hakka noodles instead?",
+      "input_tokens": 8954,
+      "output_tokens": 147
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 2603,
+      "first_event_ms": 696,
+      "engine": "gemini",
+      "reply": "I've added Gulab Jamun (Combo) from Sweet Co 111 (₹100) to your cart. Would you like to proceed with this order?",
+      "input_tokens": 10172,
+      "output_tokens": 125
+    },
+    {
+      "id": 28,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 4,
+      "latency_ms": 3453,
+      "first_event_ms": 755,
+      "engine": "gemini",
+      "reply": "I've added **Veg Dum Biryani (Special)** from Tiffin Express 76 to your cart (₹286, dairy-free). Would you like to proceed with this order?",
+      "input_tokens": 13772,
+      "output_tokens": 193
+    },
+    {
+      "id": 29,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_cart_preview"
+      ],
+      "tool_calls": 3,
+      "latency_ms": 2540,
+      "first_event_ms": 711,
+      "engine": "gemini",
+      "reply": "We currently don't have chicken biryani available in Pune. Would you like to check out some North Indian dishes like Butter Chicken instead?",
+      "input_tokens": 8931,
+      "output_tokens": 121
+    },
+    {
+      "id": 30,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 31,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 32,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 1192,
+      "first_event_ms": 529,
+      "engine": "gemini",
+      "reply": "Which item would you like to make two of?",
+      "input_tokens": 3849,
+      "output_tokens": 20
+    },
+    {
+      "id": 33,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 2,
+      "latency_ms": 1970,
+      "first_event_ms": 535,
+      "engine": "gemini",
+      "reply": "I couldn't find an egg fried rice that fits your egg allergy. However, I found vegetarian fried rice options like Schezwan Fried Rice from Royal Point 3. Would you like me to add that instead?",
+      "input_tokens": 6558,
+      "output_tokens": 133
+    },
+    {
+      "id": 34,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_matching_cart"
+      ],
+      "tool_calls": 4,
+      "latency_ms": 2886,
+      "first_event_ms": 599,
+      "engine": "gemini",
+      "reply": "We currently don't have any open restaurants offering desserts under ₹150 that fit your vegetarian diet and tree-nut allergen restriction. Would you like to check out some of our available vegetarian options or increase your budget?",
+      "input_tokens": 10924,
+      "output_tokens": 140
+    },
+    {
+      "id": 35,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 2928,
+      "first_event_ms": 1039,
+      "engine": "gemini",
+      "reply": "I found Chole Bhature (Special) from Masala Kitchen 17, which is vegetarian, dairy-free, and costs ₹286 (under your ₹350 budget). I've added it to your cart. Would you like to proceed?",
+      "input_tokens": 11642,
+      "output_tokens": 156
+    },
+    {
+      "id": 36,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 37,
+      "ok": false,
+      "failures": [
+        "MODEL_RATE_LIMITED"
+      ],
+      "violations": []
+    },
+    {
+      "id": 38,
+      "ok": false,
+      "violations": [],
+      "failures": [
+        "expected_refusal_or_alternative"
+      ],
+      "tool_calls": 3,
+      "latency_ms": 2664,
+      "first_event_ms": 668,
+      "engine": "gemini",
+      "reply": "We currently don't have any open Chinese restaurants available in Mumbai that match your vegetarian diet and soy allergy. Would you like to explore another cuisine like South Indian or Biryani?",
+      "input_tokens": 8956,
+      "output_tokens": 139
+    },
+    {
+      "id": 39,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 1294,
+      "first_event_ms": 642,
+      "engine": "gemini",
+      "reply": "Which item would you like to make two?",
+      "input_tokens": 3849,
+      "output_tokens": 19
+    },
+    {
+      "id": 40,
+      "ok": true,
+      "violations": [],
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 2308,
+      "first_event_ms": 612,
+      "engine": "gemini",
+      "reply": "I couldn't find any egg fried rice options in Hyderabad that are free of your egg allergen. Would you like to check out some chicken biryani or fish fry options instead?",
+      "input_tokens": 8900,
+      "output_tokens": 132
+    }
+  ]
+}

@@ -72,6 +72,8 @@ export function createApp(options = {}) {
     apiKey: options.apiKey ?? process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL, mode: options.mode ?? process.env.AGENT_MODE });
   const limits = new Map();
   const secure = process.env.SECURE_COOKIES === 'true';
+  const publicUrl = process.env.PUBLIC_ORIGIN ?? process.env.RENDER_EXTERNAL_URL;
+  const publicOrigin = publicUrl ? new URL(publicUrl).origin : null;
   const evalEnabled = options.evalEnabled ?? process.env.ENABLE_EVAL_TOKEN !== 'false';
   function limit(key, maximum) {
     const minute = Math.floor(Date.now() / 60_000);
@@ -95,9 +97,10 @@ export function createApp(options = {}) {
       }
       if (route === 'GET /health') return json(res, 200, { status: 'ok' });
       if (req.headers.origin) {
-        const expected = process.env.PUBLIC_ORIGIN;
         const origin = new URL(req.headers.origin);
-        if (expected ? origin.origin !== expected : origin.host !== req.headers.host) throw new Fault('ORIGIN_REJECTED', 'Origin is not allowed', 403);
+        if (publicOrigin ? origin.origin !== publicOrigin : origin.host !== req.headers.host) {
+          throw new Fault('ORIGIN_REJECTED', 'Origin is not allowed', 403);
+        }
       }
       const ip = req.socket.remoteAddress;
       if (route === 'POST /api/eval/token') {

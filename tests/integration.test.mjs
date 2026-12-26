@@ -32,7 +32,7 @@ async function mcp(extras = {}) {
     { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
   return { client, token, async call(name, args = {}) {
     const result = await client.callTool({ name, arguments: args });
-    return result.isError ? JSON.parse(result.content[0].text) : result.structuredContent.result ?? result.structuredContent;
+    return result.isError ? JSON.parse(result.content[0].text) : result.structuredContent;
   } };
 }
 

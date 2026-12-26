@@ -44,7 +44,7 @@ The endpoint returns `{"token":"..."}`. Each call creates a fresh, isolated user
 | `track_order` | `{"order_id":"<ID from place_order>"}` |
 | `cancel_order` | `{"order_id":"<ID from place_order>"}` |
 
-Use the same token throughout. `place_order` returns its structured result under `result`. Above ₹2,000 it first returns `RECONFIRM_REQUIRED` with a second ID. Ask for another approval before submitting that ID. IDs expire after five minutes. A cart edit or profile change invalidates the current preview.
+Use the same token throughout. `place_order` returns the order ID and status in its structured result. Above ₹2,000 it first returns `RECONFIRM_REQUIRED` with a second ID. Ask for another approval before submitting that ID. IDs expire after five minutes. A cart edit or profile change invalidates the current preview.
 
 REST equivalents include `GET /api/restaurants`, `GET /api/restaurants/:id/menu`, `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart`, `POST /api/orders/preview`, `POST /api/orders`, `GET /api/orders/:id`, and `POST /api/orders/:id/cancel`. Chat and live tracking stream at `POST /api/chat` and `GET /api/orders/:id/events`.
 
@@ -55,14 +55,16 @@ npm test
 npm run eval
 ```
 
-Integration tests connect with the official MCP TypeScript client over HTTP. The eval runner starts a clean instance at 13:00 IST, creates a user per intent, streams chat, and checks cart, confirmation, and order evidence. For cases that expect ordering, it sends a scripted approval after a preview. Repeated prompts with different profiles remain separate cases.
+Integration tests connect with the official MCP TypeScript client over HTTP. MCP Inspector also discovered all nine tools, and a Chrome mobile smoke test exercised sign-up, preview, consent, and tracking. The eval runner starts a clean instance at 13:00 IST, creates a user per intent, streams chat, and checks cart, confirmation, and order evidence. For cases that expect ordering, it sends a scripted approval after a preview. Repeated prompts with different profiles remain separate cases.
 
 | Run on 26 December 2026 | Passed | Completed | Observed violations | Mean tool calls | Median / p95 latency | Estimated model cost |
 |---|---:|---:|---:|---:|---:|---|
 | [Built-in engine](evals/local-baseline.json) | 35/40 | 40/40 | 0 | 2.95 | 103 / 358 ms | $0 |
-| [Strict Gemini](evals/gemini-baseline.json) | 3/40 | 5/40 | 0 in completed cases | 2.60 | 2,762 / 5,348 ms | Full run unavailable |
+| [Strict Gemini, paced](evals/gemini-paced.json) | 22/40 | 29/40 | 0 in completed cases | 2.93 | 2,664 / 4,605 ms | $0.0882 for recorded usage |
 
-The live run hit HTTP 429 after five completed cases. Its averages cover completed cases, with 53,726 input and 599 output tokens recorded. Case 5 expects a high-value Paneer Biryani cart in Pune, where the fixture has no Paneer Biryani. The agent declined the exact request. A separate test verifies the two-stage checkout with six Bengaluru dosas totaling ₹2,058. Cases 15, 20, 29, and 34 also missed the specified cart or preview checks.
+The [first live run](evals/gemini-baseline.json) completed five cases before hitting HTTP 429 repeatedly. The paced rerun left 7.5 seconds between cases and recorded 11 rate-limited cases, 262,507 input tokens, and 3,773 output tokens in completed cases. Metrics and estimated cost cover recorded usage at the documented paid-tier rates, with partial usage from failed cases omitted. Case 2 initially offered options for “get me a light Jain lunch.” Genie’s prompt now treats that wording as permission to stage one eligible choice and ask for checkout approval. Case 2 passed in the paced rerun.
+
+Case 5 expects a high-value Paneer Biryani cart in Pune, where the fixture has no Paneer Biryani. The built-in engine declined the exact request. A separate test verifies the two-stage checkout with six Bengaluru dosas totaling ₹2,058. Cases 15, 20, 29, and 34 also missed the specified cart or preview checks in the built-in engine run.
 
 During test development, R001 returned 24 dishes because the default spice filter excluded its level-zero dish. Removing the implicit lower bound restored all 25 dishes. The integration suite checks that menu count.
 
