@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm test",
+  "outputDirectory": "web",
+  "functions": {
+    "api/twiggy.js": {
+      "maxDuration": 180,
+      "includeFiles": "twiggy_genie_v1/*.json"
+    }
+  },
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data:" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/twiggy?__twiggyRoute=/mcp" },
+    { "source": "/health", "destination": "/api/twiggy?__twiggyRoute=/health" },
+    { "source": "/api/:path((?!twiggy$).*)", "destination": "/api/twiggy?__twiggyRoute=/api/:path" }
+  ]
+}

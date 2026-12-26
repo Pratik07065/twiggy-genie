@@ -1,18 +1,17 @@
 # Twiggy Genie architecture
 
-Twiggy Commerce, Twiggy MCP, and Genie are separate modules in one Node process. The deployment uses one instance, a persistent SQLite file, the official MCP TypeScript SDK, Zod, browser JavaScript, and Gemini’s streaming API. The browser app and MCP endpoint share one origin. A horizontally scaled deployment would need a shared transactional database and shared chat coordination.
+Twiggy Commerce, Twiggy MCP, and Genie share one request handler and commerce services. Local development and Render use a Node HTTP server with SQLite by default. Vercel serves the frontend from `web/` and rewrites API and MCP calls to one Node function with hosted PostgreSQL. Both runtimes use the official MCP SDK, Zod, browser JavaScript, and Gemini’s streaming API.
 
 ```mermaid
 flowchart LR
     Browser[Genie browser] -->|Cookie and SSE| Chat[Genie chat controller]
     Chat -->|Streaming tool calls| Model[Gemini]
-    Chat -->|Bearer over loopback HTTP| MCP[Twiggy MCP]
+    Chat -->|Shared tool dispatch| Service[Commerce and policy]
     Client[Inspector or evaluator] -->|Bearer over HTTPS| MCP
     Browser -->|Cookie session| REST[Profile and commerce REST]
-    MCP --> Service[Commerce and policy]
+    MCP --> Service
     REST --> Service
-    Service --> DB[(SQLite)]
-    Sim[Order simulator] --> DB
+    Service --> DB[(PostgreSQL or SQLite)]
 ```
 
 ## Identity and catalog
@@ -37,16 +36,16 @@ preview_order → stage 1 ID
       second approval → place_order(stage 2) → PLACED
 ```
 
-Each hashed confirmation ID binds the owner, cart revision, profile revision, total, stage, and expiry. Placement rechecks those values plus current availability and eligibility. A SQLite write transaction consumes the ID, creates the order, and clears the cart. A retry using the same unexpired final ID returns the original order. A separate preview for the now-cleared cart becomes stale. Direct MCP clients use the same stages and attest to approval when submitting the appropriate ID.
+Each hashed confirmation ID binds the owner, cart revision, profile revision, total, stage, and expiry. Placement rechecks those values plus current availability and eligibility. A write transaction consumes the ID, creates the order, and clears the cart. PostgreSQL serializes short write transactions with a database lock across invocations. A retry using the same unexpired final ID returns the original order. A separate preview for the now-cleared cart becomes stale. Direct MCP clients use the same stages and attest to approval when submitting the appropriate ID.
 
-An order preserves the cart and its prices as a snapshot. The simulator appends persisted events at 15, 40, 90, and 150 seconds after placement for `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, and `DELIVERED`. These are compressed demonstration times. Cancellation is allowed before dispatch. The SSE endpoint sends the current timeline on connection and pushes updates as the simulator advances.
+An order preserves the cart and its prices as a snapshot. Tracking and cancellation calculate any elapsed transitions from placement time and persist their timestamps. The compressed demonstration schedule is 15, 40, 90, and 150 seconds for `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, and `DELIVERED`. Cancellation is allowed before dispatch. The SSE endpoint sends the current timeline on connection and checks for updates while the stream is open.
 
 ## File map
 
 | Path | Responsibility |
 |---|---|
 | `src/server.mjs` | HTTP entrypoint, REST, cookies, rate limits, SSE, static files |
-| `src/store.mjs` | Database schema, transactions, catalog seed |
+| `src/store.mjs` | SQLite and PostgreSQL schema, transactions, catalog seed |
 | `src/auth.mjs` | Signup, login, token issuance, profile updates |
 | `src/policy.mjs` | Input normalization, diet, allergens, hours, ETA |
 | `src/commerce.mjs` | Search, menus, cart revisions, confirmation, orders, simulator |
@@ -56,3 +55,4 @@ An order preserves the cart and its prices as a snapshot. The simulator appends 
 | `tests/` | Real MCP client integration tests and multi-turn regressions |
 | `evals/` | End-to-end runner and measured reports |
 | `render.yaml` | Single-service deployment with persistent storage |
+| `api/twiggy.js`, `vercel.json` | Vercel function entry point, static frontend, API and MCP routing |

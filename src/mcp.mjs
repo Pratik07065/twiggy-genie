@@ -63,11 +63,11 @@ export const tools = {
   cancel_order: { description: 'Cancel an owned order before dispatch.', input: orderInput, output: order },
 };
 
-export function executeTool(commerce, user, name, input) {
+export async function executeTool(commerce, user, name, input) {
   if (!Object.hasOwn(tools, name)) throw new Fault('UNKNOWN_TOOL', 'Unknown tool', 404);
   const parsed = tools[name].input.safeParse(input ?? {});
   if (!parsed.success) throw new Fault('INVALID_ARGUMENTS', z.prettifyError(parsed.error));
-  const result = commerce[name](user, parsed.data);
+  const result = await commerce[name](user, parsed.data);
   if (name === 'place_order') return placement.parse(result);
   return tools[name].output.parse(name === 'search_restaurants' ? { restaurants: result } : result);
 }
@@ -75,9 +75,9 @@ export function executeTool(commerce, user, name, input) {
 export async function serveMcp(req, res, commerce, user, body) {
   const server = new McpServer({ name: 'twiggy-commerce', version: '1.0.0' });
   for (const [name, tool] of Object.entries(tools)) {
-    server.registerTool(name, { description: tool.description, inputSchema: tool.input, outputSchema: tool.output }, input => {
+    server.registerTool(name, { description: tool.description, inputSchema: tool.input, outputSchema: tool.output }, async input => {
       try {
-        const result = executeTool(commerce, user, name, input);
+        const result = await executeTool(commerce, user, name, input);
         return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result };
       } catch (error) {
         if (!(error instanceof Fault)) console.error('MCP tool failed', error);

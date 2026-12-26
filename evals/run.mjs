@@ -9,7 +9,7 @@ const intents = JSON.parse(readFileSync(new URL('../twiggy_genie_v1/intents.json
 const mode = process.env.EVAL_MODE ?? 'local';
 const expectedModel = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite';
 const frozenTime = Date.parse('2026-12-26T07:30:00Z');
-const testApp = process.env.TWIGGY_BASE_URL ? null : createApp({ filename: ':memory:', mode, now: () => frozenTime });
+const testApp = process.env.TWIGGY_BASE_URL ? null : await createApp({ filename: ':memory:', mode, now: () => frozenTime });
 if (testApp) {
   testApp.server.listen(0, '127.0.0.1');
   await once(testApp.server, 'listening');

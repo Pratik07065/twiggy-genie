@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { openStore } from './store.mjs';
+import { openPostgres, openStore } from './store.mjs';
 import { createAuth } from './auth.mjs';
 import { createCommerce } from './commerce.mjs';
-import { executeTool, serveMcp } from './mcp.mjs';
+import { callMcp, executeTool, serveMcp } from './mcp.mjs';
 import { createAgent } from './agent.mjs';
 import { Fault } from './policy.mjs';
 
@@ -30,6 +30,12 @@ function json(res, status, data, headers) {
 async function readJson(req) {
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] ?? '')) {
     throw new Fault('CONTENT_TYPE', 'Send application/json', 415);
+  }
+  const supplied = req.body;
+  if (supplied !== undefined) {
+    if (!supplied || typeof supplied !== 'object' || Array.isArray(supplied)) throw new Fault('INVALID_JSON', 'Expected a JSON object');
+    if (Buffer.byteLength(JSON.stringify(supplied)) > 40_000) throw new Fault('BODY_TOO_LARGE', 'Request is too large', 413);
+    return supplied;
   }
   const chunks = [];
   let bytes = 0;
@@ -63,27 +69,40 @@ function queryArgs(url) {
       ? value === 'true' : key === 'allergens' ? value.split(',') : value]));
 }
 
-export function createApp(options = {}) {
-  const store = openStore(options.filename ?? process.env.TWIGGY_DB ?? '.data/twiggy.sqlite');
+export async function createHandler(options = {}) {
+  const databaseUrl = options.databaseUrl ?? (options.filename === undefined ? process.env.DATABASE_URL : undefined);
+  const store = databaseUrl ? await openPostgres(databaseUrl) : await openStore(options.filename ?? process.env.TWIGGY_DB ?? '.data/twiggy.sqlite');
   const now = options.now ?? Date.now;
   const auth = createAuth(store, now);
-  const commerce = createCommerce(store, now, options.simulatorSpeed ?? 1);
-  const agent = createAgent({ store, base: () => `http://127.0.0.1:${server.address().port}`,
+  const commerce = await createCommerce(store, now, options.simulatorSpeed ?? 1);
+  const invokeTool = options.invokeTool ?? (async ({ user, name, args }) => {
+    try { return await executeTool(commerce, user, name, args); }
+    catch (error) {
+      if (!(error instanceof Fault)) throw error;
+      return { error: { code: error.code, message: error.message } };
+    }
+  });
+  const agent = createAgent({ store, invokeTool,
     apiKey: options.apiKey ?? process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL, mode: options.mode ?? process.env.AGENT_MODE });
   const limits = new Map();
-  const secure = process.env.SECURE_COOKIES === 'true';
+  const secure = options.secure ?? process.env.SECURE_COOKIES === 'true';
   const publicUrl = process.env.PUBLIC_ORIGIN ?? process.env.RENDER_EXTERNAL_URL;
   const publicOrigin = publicUrl ? new URL(publicUrl).origin : null;
   const evalEnabled = options.evalEnabled ?? process.env.ENABLE_EVAL_TOKEN !== 'false';
+  let lastLimitMinute;
   function limit(key, maximum) {
     const minute = Math.floor(Date.now() / 60_000);
+    if (limits.size > 500 || lastLimitMinute !== minute) {
+      lastLimitMinute = minute;
+      for (const [entryKey, entry] of limits) if (entry.minute !== minute) limits.delete(entryKey);
+    }
     const entry = limits.get(key);
     const count = entry?.minute === minute ? entry.count + 1 : 1;
     limits.set(key, { minute, count });
     if (count > maximum) throw new Fault('RATE_LIMITED', 'Try again in a minute', 429);
   }
 
-  const server = createServer(async (req, res) => {
+  const handler = async (req, res) => {
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('referrer-policy', 'no-referrer');
     const url = new URL(req.url, 'http://localhost');
@@ -102,46 +121,46 @@ export function createApp(options = {}) {
           throw new Fault('ORIGIN_REJECTED', 'Origin is not allowed', 403);
         }
       }
-      const ip = req.socket.remoteAddress;
+      const ip = req.socket?.remoteAddress ?? 'unknown';
       if (route === 'POST /api/eval/token') {
         if (!evalEnabled) throw new Fault('NOT_FOUND', 'Evaluation token issuance is disabled', 404);
         limit(`eval:${ip}`, 150);
-        return json(res, 200, { token: auth.evalToken(await readJson(req)) });
+        return json(res, 200, { token: await auth.evalToken(await readJson(req)) });
       }
       if (route === 'POST /api/signup' || route === 'POST /api/login') {
         limit(`auth:${ip}`, 18);
         const payload = await readJson(req);
         const token = await (path.endsWith('signup') ? auth.signup(payload) : auth.login(payload));
-        return json(res, 200, { profile: auth.user(token).profile }, { 'set-cookie': cookie(token, secure) });
+        return json(res, 200, { profile: (await auth.user(token)).profile }, { 'set-cookie': cookie(token, secure) });
       }
       const token = tokenOf(req, path === '/mcp');
       if (route === 'POST /api/logout') {
-        auth.logout(token);
+        await auth.logout(token);
         return json(res, 200, { ok: true }, { 'set-cookie': cookie(null, secure) });
       }
       if (path === '/mcp') res.setHeader('www-authenticate', 'Bearer realm="twiggy"');
-      const user = auth.user(token);
+      const user = await auth.user(token);
       if (path === '/mcp') {
         limit(`mcp:${user.id}`, 250);
         return await serveMcp(req, res, commerce, user, req.method === 'POST' ? await readJson(req) : undefined);
       }
       if (route === 'GET /api/profile') return json(res, 200, { profile: user.profile });
-      if (route === 'PUT /api/profile') return json(res, 200, { profile: auth.update(user, await readJson(req)) });
+      if (route === 'PUT /api/profile') return json(res, 200, { profile: await auth.update(user, await readJson(req)) });
       if (commerceRoutes.has(route)) {
         const input = req.method === 'GET' ? queryArgs(url) : await readJson(req);
-        return json(res, 200, executeTool(commerce, user, commerceRoutes.get(route), input));
+        return json(res, 200, await executeTool(commerce, user, commerceRoutes.get(route), input));
       }
       const menu = /^\/api\/restaurants\/([^/]+)\/menu$/.exec(path);
       if (req.method === 'GET' && menu) {
-        return json(res, 200, executeTool(commerce, user, 'get_menu', { ...queryArgs(url), restaurant_id: menu[1] }));
+        return json(res, 200, await executeTool(commerce, user, 'get_menu', { ...queryArgs(url), restaurant_id: menu[1] }));
       }
       const order = /^\/api\/orders\/([^/]+)(?:\/(cancel|events))?$/.exec(path);
       if (order) {
         const [, order_id, action] = order;
-        if (req.method === 'POST' && action === 'cancel') return json(res, 200, executeTool(commerce, user, 'cancel_order', { order_id }));
-        if (req.method === 'GET' && !action) return json(res, 200, executeTool(commerce, user, 'track_order', { order_id }));
+        if (req.method === 'POST' && action === 'cancel') return json(res, 200, await executeTool(commerce, user, 'cancel_order', { order_id }));
+        if (req.method === 'GET' && !action) return json(res, 200, await executeTool(commerce, user, 'track_order', { order_id }));
         if (req.method === 'GET' && action === 'events') {
-          const initial = executeTool(commerce, user, 'track_order', { order_id });
+          const initial = await executeTool(commerce, user, 'track_order', { order_id });
           res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', 'x-accel-buffering': 'no' });
           let last = '';
           let interval;
@@ -155,11 +174,20 @@ export function createApp(options = {}) {
           };
           push(initial);
           if (!res.writableEnded) {
-            interval = setInterval(() => {
-              try { push(executeTool(commerce, auth.user(token), 'track_order', { order_id })); }
-              catch { clearInterval(interval); res.end(); }
-            }, 1000);
-            res.on('close', () => clearInterval(interval));
+            await new Promise(resolve => {
+              const finish = () => { clearTimeout(interval); resolve(); };
+              const poll = async () => {
+                try {
+                  const currentUser = await auth.user(token);
+                  const latest = await executeTool(commerce, currentUser, 'track_order', { order_id });
+                  if (!res.destroyed && !res.writableEnded) push(latest);
+                  if (!res.destroyed && !res.writableEnded) interval = setTimeout(poll, 1000);
+                } catch { if (!res.writableEnded) res.end(); }
+              };
+              res.once('close', finish);
+              res.once('finish', finish);
+              interval = setTimeout(poll, 1000);
+            });
           }
           return;
         }
@@ -190,20 +218,20 @@ export function createApp(options = {}) {
         code: error.code ?? 'INTERNAL', message: error instanceof Fault ? error.message : 'Request failed',
       });
     }
-  });
-  const timer = setInterval(() => {
-    try {
-      commerce.tick();
-      const minute = Math.floor(Date.now() / 60_000);
-      for (const [key, entry] of limits) if (entry.minute < minute - 1) limits.delete(key);
-    } catch (error) { console.error('Simulator tick failed:', error.message); }
-  }, 1000).unref();
-  server.on('close', () => { clearInterval(timer); store.db.close(); });
-  return { server, store, commerce };
+  };
+  return { handler, store, commerce };
+}
+
+export async function createApp(options = {}) {
+  const app = await createHandler({ ...options, invokeTool: ({ token, name, args }) =>
+    callMcp(`http://127.0.0.1:${server.address().port}`, token, name, args) });
+  const server = createServer(app.handler);
+  server.once('close', () => { void app.store.close(); });
+  return { server, ...app };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const { server } = createApp();
+  const { server } = await createApp();
   const port = Number(process.env.PORT ?? 3000);
   server.listen(port, '0.0.0.0', () => console.log(`Twiggy Genie listening on port ${port}`));
 }

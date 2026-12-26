@@ -1,4 +1,4 @@
-import { callMcp, tools } from './mcp.mjs';
+import { tools } from './mcp.mjs';
 import { z } from 'zod';
 
 const affirmative = /^(?:yes(?:,? (?:please(?: (?:order|place)(?: it| the order)?)?|confirm|(?:order|place) (?:it|the order)))?|confirm|haan|ha+|ji haan)[.! ]*$/i;
@@ -41,7 +41,7 @@ function previewText(result) {
   return `${names} from ${result.cart.restaurant.name}. Total ₹${result.cart.total} · estimated ${result.cart.eta_minutes} min. Shall I place this order?`;
 }
 
-export function createAgent({ store, base, apiKey, model = 'gemini-3.5-flash-lite', mode = 'auto' }) {
+export function createAgent({ store, invokeTool, apiKey, model = 'gemini-3.5-flash-lite', mode = 'auto' }) {
   const active = new Set();
   let retryModelAfter = 0;
   const modelTools = Object.keys(tools).filter(name => !['place_order', 'cancel_order'].includes(name));
@@ -172,7 +172,7 @@ If the user supplies a hard cap, divide it by quantity for the search price. If 
     if (active.has(user.id)) return emit('error', { message: 'Wait for the previous reply to finish.' });
     active.add(user.id);
     try {
-      const row = store.get('SELECT data FROM chats WHERE user_id = ?', user.id);
+      const row = await store.get('SELECT data FROM chats WHERE user_id = ?', user.id);
       const chat = row ? JSON.parse(row.data) : { history: [], restrictions: { allergens: [] } };
       const request = intent(message);
       const accounting = { input: 0, output: 0 };
@@ -183,7 +183,7 @@ If the user supplies a hard cap, divide it by quantity for the search price. If 
         if (mutations.has(name) || name === 'preview_order') {
           args = { ...args, constraints: chat.restrictions };
         }
-        const result = await callMcp(base(), token, name, args);
+        const result = await invokeTool({ user, token, name, args });
         emit('tool', { name, phase: 'finish', error: result.error?.code });
         if (mutations.has(name) && !result.error) {
           chat.pending = null;
@@ -252,7 +252,7 @@ If the user supplies a hard cap, divide it by quantity for the search price. If 
         }
       }
       chat.history = [...chat.history, { role: 'user', text: message }, { role: 'model', text: reply }].slice(-12);
-      store.run('INSERT INTO chats VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data', user.id, JSON.stringify(chat));
+      await store.run('INSERT INTO chats VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data', user.id, JSON.stringify(chat));
       if (!streamed) emit('text', { text: reply });
       emit('done', { reply, engine, tool_calls: traces, tokens: accounting, model: engine.startsWith('gemini') ? model : undefined });
     } finally {

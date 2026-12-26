@@ -70,8 +70,25 @@ During test development, R001 returned 24 dishes because the default spice filte
 
 Set `EVAL_MODE=gemini` in your environment to evaluate the model with an API key. `EVAL_CASE_DELAY_MS` spaces the cases, `EVAL_IDS=1,2,4` selects a subset, and `TWIGGY_BASE_URL` uses a live deployment and its clock. Set `EVAL_INPUT_USD_PER_MILLION` and `EVAL_OUTPUT_USD_PER_MILLION` for a token-based cost estimate. The latest run writes `evals/latest.json` and exits nonzero when any case fails. [Gemini model pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite)
 
-## Deploy
+## Deploy to Vercel
 
-The public repository includes a [Render Blueprint](render.yaml) for one Node service, a persistent SQLite disk, secure cookies, and a health check at `/health`. The Starter plan with the persistent disk is a paid setup. Supply `GEMINI_API_KEY` as a Render secret. Use the resulting HTTPS origin for Genie and append `/mcp` for MCP. The hosted service and public MCP URL are pending Render connection. [Render Blueprint setup](https://render.com/docs/infrastructure-as-code)
+1. Create a PostgreSQL database, for example with the Neon integration in Vercel Marketplace. Use a new database for this deployment. Twiggy creates its tables and seeds the catalog on first startup.
+2. In Vercel, import `Pratik07065/twiggy-genie` from GitHub. Use branch `main`, the repository root, and the **Other** framework preset. The repository’s [vercel.json](vercel.json) configures the build, static site, and function routes.
+3. Add these environment variables to **Production** before deploying.
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Your PostgreSQL connection string. Use the pooled connection string from Neon if available. |
+| `GEMINI_API_KEY` | Your Gemini API key. Genie can run in its built-in mode without it. |
+| `GEMINI_MODEL` | Optional. Defaults to `gemini-3.5-flash-lite`. |
+| `ENABLE_EVAL_TOKEN` | `true` for the evaluator. |
+
+4. Deploy. Open `https://<your-vercel-domain>/health` and check for `{"status":"ok"}`. Open the same domain’s root for Genie. Use `https://<your-vercel-domain>/mcp` for the evaluator, and repeat the token and Inspector smoke test above against the public production domain.
+
+On Vercel, PostgreSQL holds users, carts, confirmations, and orders. Order status advances from stored timestamps on tracking or cancellation. An active chat tracking stream delivers those transitions. The archive uses the same seeded IDs as the local app. [Vercel Node.js functions](https://vercel.com/docs/functions/runtimes/node-js)
+
+## Deploy to Render
+
+The public repository includes a [Render Blueprint](render.yaml) for one Node service, a persistent SQLite disk, secure cookies, and a health check at `/health`. The Starter plan with the persistent disk is a paid setup. Supply `GEMINI_API_KEY` as a Render secret. Use the resulting HTTPS origin for Genie and append `/mcp` for MCP. On a manually configured free Render service, set `TWIGGY_DB=.data/twiggy.sqlite`. That database resets at restart or redeploy. [Render Blueprint setup](https://render.com/docs/infrastructure-as-code)
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the file map, trust boundaries, checkout state machine, and ETA assumptions.

@@ -11,7 +11,8 @@ let base;
 const profile = { diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 };
 
 before(async () => {
-  ({ server } = createApp({ filename: ':memory:', now: () => now, mode: 'local' }));
+  const databaseUrl = process.env.TWIGGY_TEST_DATABASE_URL;
+  ({ server } = await createApp({ filename: ':memory:', databaseUrl, now: () => now, mode: 'local' }));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
